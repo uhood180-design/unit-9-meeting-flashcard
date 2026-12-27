@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meeting Signals — Unit 9 Interactive Activity</title>
+
+  <!-- Crisp four-point warm golden yellow sparkle favicon matching the uploaded image -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3 C35.5 22 42 28.5 61 32 C42 35.5 35.5 42 32 61 C28.5 42 22 35.5 3 32 C22 28.5 28.5 22 32 3 Z' fill='%23FBC02D' stroke='%23F9B822' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+
+  <!-- Tailwind CSS CDN for responsive grid and spacing utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Space Grotesk, Inter, and Graduate for the arch answer word -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Graduate&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --sky-ice: #e9f4fc;
+      --sky-mist: #f4f9fd;
+      --royal: #4668df;
+      --royal-deep: #3452bf;
+      --navy: #161b40;
+      --navy-soft: #2c3566;
+      --gold: #f8be29;
+      --terracotta: #c66b4e;
+      --cream: #fffbf2;
+      --glass-border: rgba(70, 104, 223, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Space Grotesk', 'Inter', Arial, sans-serif;
+      color: var(--navy);
+      background:
+        radial-gradient(circle at 8% 10%, rgba(248, 190, 41, 0.18), transparent 28%),
+        radial-gradient(circle at 92% 12%, rgba(70, 104, 223, 0.16), transparent 32%),
+        radial-gradient(circle at 84% 88%, rgba(198, 107, 78, 0.12), transparent 30%),
+        linear-gradient(150deg, var(--sky-mist) 0%, var(--sky-ice) 52%, #e3effa 100%);
+      min-height: 100vh;
+    }
+
+    .font-arch {
+      font-family: 'Graduate', 'Space Grotesk', Arial, sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    /* Editorial motif button pills */
+    .motif-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.48rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(255, 251, 242, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(70, 104, 223, 0.16);
+      color: var(--navy-soft);
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, color 0.22s ease;
+      box-shadow: 0 4px 12px -6px rgba(22, 27, 64, 0.18);
+    }
+
+    .motif-btn:hover {
+      transform: translateY(-2px);
+      background: var(--cream);
+      border-color: rgba(70, 104, 223, 0.34);
+      box-shadow: 0 8px 18px -8px rgba(70, 104, 223, 0.28);
+    }
+
+    .motif-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .motif-btn.is-active {
+      background: var(--navy);
+      color: var(--cream);
+      border-color: var(--navy);
+      box-shadow: 0 10px 20px -8px rgba(22, 27, 64, 0.45);
+    }
+
+    .motif-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .motif-btn:hover .motif-icon {
+      transform: rotate(12deg) scale(1.08);
+    }
+
+    /* 3D Flip Card Scene */
+    .card-scene {
+      perspective: 1400px;
+      cursor: pointer;
+      width: 100%;
+      aspect-ratio: 3 / 4.15;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .card-scene.is-dimmed {
+      opacity: 0.34;
+      transform: scale(0.985);
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      border-radius: 1.75rem;
+      box-shadow:
+        0 18px 38px -18px rgba(22, 27, 64, 0.24),
+        0 6px 14px -6px rgba(70, 104, 223, 0.14);
+    }
+
+    .card-scene:hover .card-inner:not(.is-flipped) {
+      transform: translateY(-5px) scale(1.012);
+      box-shadow:
+        0 26px 48px -18px rgba(22, 27, 64, 0.32),
+        0 8px 18px -6px rgba(70, 104, 223, 0.22);
+    }
+
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-scene:hover .card-inner.is-flipped {
+      transform: rotateY(180deg) translateY(-4px);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 1.75rem;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border: 1.5px solid rgba(255, 251, 242, 0.88);
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Frosted Front Face with soft editorial palette accents */
+    .frosted-front {
+      background:
+        radial-gradient(circle at 12% 14%, rgba(154, 204, 247, 0.42), transparent 44%),
+        radial-gradient(circle at 88% 18%, rgba(70, 104, 223, 0.18), transparent 45%),
+        radial-gradient(circle at 84% 85%, rgba(248, 190, 41, 0.24), transparent 44%),
+        radial-gradient(circle at 16% 88%, rgba(198, 107, 78, 0.12), transparent 40%),
+        rgba(255, 251, 242, 0.82);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+    }
+
+    /* Decorative artwork layer on the back face */
+    .card-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Cream Rounded Arch Frame on Back Face */
+    .arch-frame {
+      position: relative;
+      z-index: 2;
+      width: 78%;
+      min-height: 48%;
+      background: var(--cream);
+      border-radius: 999px 999px 0.85rem 0.85rem;
+      box-shadow:
+        0 18px 34px -14px rgba(22, 27, 64, 0.24),
+        inset 0 2px 0 rgba(255, 255, 255, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.6rem 1.15rem 1.35rem;
+      text-align: center;
+    }
+
+    .arch-asterisk {
+      width: 34px;
+      height: 34px;
+      margin-bottom: 0.75rem;
+      color: var(--royal);
+      flex-shrink: 0;
+    }
+
+    .answer-word {
+      font-family: 'Graduate', 'Space Grotesk', Arial, sans-serif;
+      color: var(--royal);
+      line-height: 1.1;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    .flip-back-pill {
+      position: relative;
+      z-index: 4;
+      background: rgba(255, 251, 242, 0.9);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--navy);
+      border: 1px solid rgba(70, 104, 223, 0.22);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .flip-back-pill:hover {
+      background: var(--cream);
+      transform: scale(1.04);
+    }
+
+    .btn-reset {
+      background: var(--royal);
+      color: var(--cream);
+      box-shadow: 0 8px 20px -6px rgba(70, 104, 223, 0.52);
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-reset:hover {
+      background: var(--royal-deep);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -6px rgba(52, 82, 191, 0.6);
+    }
+
+    .btn-reset:active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#4668df]/20 selection:text-[#161b40]">
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-11">
+    <!-- Top Header Block -->
+    <header class="flex flex-col sm:flex-row sm:items-start justify-between gap-5 mb-6">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#fffbf2]/90 border border-[#4668df]/15 shadow-sm mb-3">
+          <span class="w-2 h-2 rounded-full bg-[#f8be29]"></span>
+          <span class="text-xs font-bold tracking-widest uppercase text-[#4668df]">Unit 9: Meetings</span>
+        </div>
+
+        <h1 class="font-arch text-2xl sm:text-3xl lg:text-4xl text-[#161b40] tracking-wide">
+          Meeting Signals — Unit 9: Meetings
+        </h1>
+
+        <div class="mt-3 space-y-1 text-sm sm:text-base text-[#2c3566]">
+          <p class="font-bold text-[#161b40]">
+            Level 6 Students <span class="text-[#95a6d6] mx-1">|</span> Human Resources Diploma
+          </p>
+          <p class="font-semibold text-[#2c3566]">
+            Instructor: <span class="text-[#4668df]">Ms. Reem Al-Omari</span>
+          </p>
+          <p class="italic text-[#465385] pt-0.5">
+            An interactive activity designed to check your understanding of Unit 9: Meetings.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0 self-start sm:self-center">
+        <div
+          id="counter"
+          class="text-xs sm:text-sm font-bold text-[#161b40] bg-[#fffbf2]/90 border border-[#4668df]/15 px-4 py-2.5 rounded-full shadow-sm whitespace-nowrap"
+        >
+          0 / 6 Flipped
+        </div>
+
+        <button
+          id="resetBtn"
+          type="button"
+          class="btn-reset inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold cursor-pointer whitespace-nowrap"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          Reset All
+        </button>
+      </div>
+    </header>
+
+    <!-- Clean Editorial Motif Focus Strip (using SVG recreations of the user's motif shapes) -->
+    <nav
+      aria-label="Focus card by meeting motif"
+      class="flex flex-wrap items-center gap-2 mb-8 pb-4 border-b border-[#4668df]/12"
+    >
+      <span class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#465385] mr-1">
+        Focus Motif:
+      </span>
+
+      <button type="button" data-focus="all" class="motif-btn is-active" aria-pressed="true">
+        <svg class="motif-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M32 6 C37 6 38 22 49 23 C58 24 53 36 43 38 C36 40 39 58 29 58 C20 58 19 41 9 39 C-2 37 3 23 14 21 C21 20 20 6 32 6 Z" fill="#f8be29" />
+        </svg>
+        <span>All Signals</span>
+      </button>
+
+      <button type="button" data-focus="0" class="motif-btn" aria-pressed="false">
+        <svg class="motif-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M18 14 C34 10 52 16 52 30 C52 44 36 52 22 48 L12 54 L14 43 C7 38 6 18 18 14 Z" fill="#f8be29" />
+        </svg>
+        <span>Card 01</span>
+      </button>
+
+      <button type="button" data-focus="1" class="motif-btn" aria-pressed="false">
+        <svg class="motif-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M32 5 C39 5 40 20 52 22 C61 24 56 36 46 39 C39 41 42 59 31 59 C22 59 21 42 11 39 C1 36 6 22 16 20 C23 19 23 5 32 5 Z" fill="#4668df" />
+        </svg>
+        <span>Card 02</span>
+      </button>
+
+      <button type="button" data-focus="2" class="motif-btn" aria-pressed="false">
+        <svg class="motif-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M12 18 C22 10 28 24 22 34 C16 44 8 34 16 24 C24 14 38 18 36 32 C34 46 22 46 30 34 C38 22 50 28 46 42 C44 50 38 54 52 54"
+                stroke="#4668df" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Card 03</span>
+      </button>
+
+      <button type="button" data-focus="3" class="motif-btn" aria-pressed="false">
+        <svg class="motif-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="32" cy="14" r="9.5" fill="#c66b4e" />
+          <circle cx="49" cy="26" r="9.5" fill="#c66b4e" />
+          <circle cx="43" cy="46" r="9.5" fill="#c66b4e" />
+          <circle cx="21" cy="46" r="9.5" fill="#c66b4e" />
+          <circle cx="15" cy="26" r="9.5" fill="#c66b4e" />
+          <circle cx="32" cy="32" r="8.5" fill="#c66b4e" />
+        </svg>
+        <span>Card 04</span>
+      </button>
+
+      <button type="button" data-focus="4" class="motif-btn" aria-pressed="false">
+        <svg class="motif-icon" viewBox="0 0 64 64" fill="none" stroke="#4668df" stroke-width="6.5" stroke-linecap="round" aria-hidden="true">
+          <line x1="32" y1="6" x2="32" y2="58" />
+          <line x1="6" y1="32" x2="58" y2="32" />
+          <line x1="13.6" y1="13.6" x2="50.4" y2="50.4" />
+          <line x1="50.4" y1="13.6" x2="13.6" y2="50.4" />
+        </svg>
+        <span>Card 05</span>
+      </button>
+
+      <button type="button" data-focus="5" class="motif-btn" aria-pressed="false">
+        <svg class="motif-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M12 12 H27 C27 31 33 37 52 37 V52 C24 52 12 40 12 12 Z" fill="#f8be29" />
+        </svg>
+        <span>Card 06</span>
+      </button>
+    </nav>
+
+    <!-- 3x2 Responsive Flashcard Grid (all 6 cards immediately visible) -->
+    <section
+      id="cardsGrid"
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"
+      aria-label="Meeting Signals Flashcards"
+    ></section>
+
+    <footer class="mt-10 text-center text-xs sm:text-sm text-[#5c6c96] font-medium">
+      Click any card to flip between the Scenario hint and the Signal word • Unit 9: Meetings
+    </footer>
+  </main>
+
+  <script>
+    // Royal blue asterisk icon inside the cream arch on the back face
+    const asteriskSVG = `
+      <svg class="arch-asterisk" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round">
+        <line x1="32" y1="6" x2="32" y2="58" />
+        <line x1="6" y1="32" x2="58" y2="32" />
+        <line x1="13.6" y1="13.6" x2="50.4" y2="50.4" />
+        <line x1="50.4" y1="13.6" x2="13.6" y2="50.4" />
+      </svg>
+    `;
+
+    // All 6 flashcards with exact scenarios, key phrases, references, and back-face arch artwork
+    const flashcards = [
+      {
+        number: 'CARD 01',
+        word: 'AGENDA',
+        fontSize: 'clamp(1.7rem, 2.5vw, 2.25rem)',
+        scenario:
+          "You start the meeting by ordering the points: first apologies and minutes of the last meeting, then customer feedback, and finally next month's plans.",
+        phrase:
+          "Let's follow the agenda: minutes, customer feedback, then next plans.",
+        reference: 'Slides 5 & 8 | Book pp. 20, 22',
+        artSVG: `
+          <svg class="card-art" viewBox="0 0 360 480" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="480" fill="#DDF0FC"/>
+            <path d="M210 -20 C260 60, 340 40, 390 120 L390 -20 Z" fill="#9BB5F5"/>
+            <g transform="translate(20,420) scale(1.1)">
+              <path d="M0,-55 C25,-55 28,-22 50,-12 C72,-2 62,28 40,35 C22,42 15,65 -10,60 C-35,55 -30,30 -52,18 C-74,6 -58,-28 -35,-30 C-18,-32 -25,-55 0,-55 Z" fill="#4668DF"/>
+            </g>
+            <path d="M-20 455 Q 90 405, 195 450 T 400 420 L400 500 L-20 500 Z" fill="#BCE3F9"/>
+            <path d="M58 52 L67 82 L97 92 L67 102 L58 132 L49 102 L19 92 L49 82 Z" fill="#F8BE29"/>
+            <path d="M300 350 L307 372 L329 379 L307 386 L300 408 L293 386 L271 379 L293 372 Z" fill="#C66B4E"/>
+          </svg>
+        `
+      },
+      {
+        number: 'CARD 02',
+        word: 'PREFERENCE',
+        fontSize: 'clamp(1.28rem, 1.95vw, 1.65rem)',
+        scenario:
+          "You want to say Thursday is your preferred day, and you might be able to come on Tuesday, though you're not sure yet.",
+        phrase:
+          'My preferred date would be Thursday, though I may be able to do Tuesday.',
+        reference: 'Slide 7 | Book pp. 21, 69',
+        artSVG: `
+          <svg class="card-art" viewBox="0 0 360 480" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="480" fill="#9EB6F6"/>
+            <g transform="translate(320,30) rotate(-18) scale(1.25)">
+              <path d="M0,-62 C24,-62 28,-22 58,-18 C82,-14 68,20 42,26 C26,30 34,62 6,62 C-18,62 -20,28 -48,22 C-78,16 -66,-20 -38,-24 C-20,-28 -24,-62 0,-62 Z" fill="#F8BE29"/>
+            </g>
+            <g transform="translate(8,365) rotate(12) scale(1.2)">
+              <path d="M0,-60 C24,-60 28,-20 56,-14 C80,-8 66,22 40,28 C22,32 30,62 4,62 C-18,62 -20,28 -46,20 C-74,12 -62,-22 -36,-24 C-18,-26 -22,-60 0,-60 Z" fill="#4668DF"/>
+            </g>
+            <g transform="translate(310,430) rotate(22) scale(1.05)">
+              <path d="M0,-60 C24,-60 28,-20 56,-14 C80,-8 66,22 40,28 C22,32 30,62 4,62 C-18,62 -20,28 -46,20 C-74,12 -62,-22 -36,-24 C-18,-26 -22,-60 0,-60 Z" fill="#F8BE29"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        number: 'CARD 03',
+        word: 'TIMING',
+        fontSize: 'clamp(1.7rem, 2.5vw, 2.25rem)',
+        scenario:
+          'Before the meeting, you need to set a finishing time or time limit and check individual needs like parking or a special diet.',
+        phrase:
+          "We'll set a finishing time and check individual needs like parking or special diet.",
+        reference: 'Slides 5 & 6 | Book pp. 25, 70',
+        artSVG: `
+          <svg class="card-art" viewBox="0 0 360 480" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="480" fill="#A4BAF7"/>
+            <circle cx="355" cy="96" r="78" fill="#F8BE29"/>
+            <g stroke="#FFFBF2" stroke-width="5.5" stroke-linecap="round">
+              <line x1="92" y1="22" x2="92" y2="108"/>
+              <line x1="50" y1="65" x2="134" y2="65"/>
+              <line x1="62" y1="34" x2="122" y2="96"/>
+              <line x1="122" y1="34" x2="62" y2="96"/>
+            </g>
+            <g stroke="#FFFBF2" stroke-width="4.5" stroke-linecap="round" opacity="0.95">
+              <line x1="20" y1="98" x2="20" y2="162"/>
+              <line x1="-12" y1="130" x2="52" y2="130"/>
+              <line x1="-2" y1="108" x2="42" y2="152"/>
+              <line x1="42" y1="108" x2="-2" y2="152"/>
+            </g>
+            <path d="M-20 380 C45 340, 88 380, 62 425 C36 470, -8 430, 28 380 C64 330, 128 345, 118 415 C108 485, 45 480, 92 420 C135 365, 200 390, 185 450 C175 490, 140 500, 195 510"
+                  fill="none" stroke="#4668DF" stroke-width="10" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        number: 'CARD 04',
+        word: 'OPINION',
+        fontSize: 'clamp(1.62rem, 2.4vw, 2.15rem)',
+        scenario:
+          'During the meeting, you ask the group what they think or ask politely if you can add a short point.',
+        phrase:
+          '"What are your thoughts on this?" / "Can I just add something?"',
+        reference: 'Slide 10 | Book pp. 22, 70',
+        artSVG: `
+          <svg class="card-art" viewBox="0 0 360 480" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="480" fill="#7CA8F4"/>
+            <path d="M-30 130 C40 100, 105 140, 95 215 C85 290, 10 300, -30 330 Z" fill="#C4E9FA"/>
+            <path d="M-10 420 C60 365, 145 415, 205 375 C265 335, 345 365, 365 440 C380 495, 270 520, 180 495 C90 470, 20 510, -10 420 Z" fill="#C4E9FA"/>
+            <g transform="translate(55,35) rotate(-12) scale(1.25)">
+              <path d="M0,-58 C24,-58 26,-20 54,-14 C76,-8 62,22 38,26 C22,30 28,60 4,60 C-18,60 -20,26 -46,20 C-72,14 -60,-20 -36,-22 C-18,-24 -22,-58 0,-58 Z" fill="#4668DF"/>
+            </g>
+            <g transform="translate(322,225) rotate(16) scale(0.95)">
+              <circle cx="0" cy="-24" r="22" fill="#C66B4E"/>
+              <circle cx="24" cy="-6" r="22" fill="#C66B4E"/>
+              <circle cx="15" cy="22" r="22" fill="#C66B4E"/>
+              <circle cx="-15" cy="22" r="22" fill="#C66B4E"/>
+              <circle cx="-24" cy="-6" r="22" fill="#C66B4E"/>
+              <circle cx="0" cy="0" r="20" fill="#C66B4E"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        number: 'CARD 05',
+        word: 'INTERRUPT',
+        fontSize: 'clamp(1.38rem, 2.05vw, 1.75rem)',
+        scenario:
+          'Someone keeps talking about a point already agreed on, so you step in politely and ask to recap what has been said.',
+        phrase:
+          "Sorry to interrupt, but... Shall we just recap what we've said?",
+        reference: 'Slide 10 | Book pp. 22, 70',
+        artSVG: `
+          <svg class="card-art" viewBox="0 0 360 480" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="480" fill="#BFE7FA"/>
+            <path d="M-20 185 Q 50 135, 115 170 T 260 120 L260 340 L-20 340 Z" fill="#E3F5FC" opacity="0.85"/>
+            <path d="M160 340 Q 250 280, 380 350 L380 500 L140 500 Z" fill="#E3F5FC" opacity="0.88"/>
+            <g transform="translate(325,52) rotate(14) scale(1.15)">
+              <path d="M0,-60 C24,-60 28,-22 56,-16 C78,-10 64,22 40,26 C24,30 32,60 6,60 C-18,60 -20,28 -46,20 C-74,12 -62,-22 -36,-24 C-18,-26 -24,-60 0,-60 Z" fill="#4668DF"/>
+            </g>
+            <g transform="translate(32,445) rotate(-18) scale(1.15)">
+              <path d="M0,-60 C24,-60 28,-22 56,-16 C78,-10 64,22 40,26 C24,30 32,60 6,60 C-18,60 -20,28 -46,20 C-74,12 -62,-22 -36,-24 C-18,-26 -24,-60 0,-60 Z" fill="#4668DF"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        number: 'CARD 06',
+        word: 'DECISION',
+        fontSize: 'clamp(1.55rem, 2.35vw, 2.05rem)',
+        scenario:
+          'Everyone agrees at the end of the discussion, and you state the final decision clearly to wrap up.',
+        phrase:
+          "So, that's our decision, then.",
+        reference: 'Slides 6 & 11 | Book p. 70',
+        artSVG: `
+          <svg class="card-art" viewBox="0 0 360 480" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect width="360" height="480" fill="#DCF2FC"/>
+            <g transform="translate(275,90) rotate(-15) scale(1.45)">
+              <path d="M0,-58 C24,-58 26,-20 54,-14 C76,-8 62,22 38,26 C22,30 28,60 4,60 C-18,60 -20,26 -46,20 C-72,14 -60,-20 -36,-22 C-18,-24 -22,-58 0,-58 Z" fill="#9EB6F6"/>
+            </g>
+            <g transform="translate(20,425) rotate(12) scale(1.32)">
+              <path d="M0,-58 C24,-58 26,-20 54,-14 C76,-8 62,22 38,26 C22,30 28,60 4,60 C-18,60 -20,26 -46,20 C-72,14 -60,-20 -36,-22 C-18,-24 -22,-58 0,-58 Z" fill="#4668DF"/>
+            </g>
+            <path d="M58 28 L70 68 L110 80 L70 92 L58 132 L46 92 L6 80 L46 68 Z" fill="#F8BE29"/>
+            <path d="M300 355 L312 395 L352 407 L312 419 L300 459 L288 419 L248 407 L288 395 Z" fill="#F8BE29"/>
+          </svg>
+        `
+      }
+    ];
+
+    const grid = document.getElementById('cardsGrid');
+    const counter = document.getElementById('counter');
+    const resetBtn = document.getElementById('resetBtn');
+    const motifButtons = document.querySelectorAll('.motif-btn');
+    let activeFocus = 'all';
+
+    function updateCounter() {
+      const flippedCount = document.querySelectorAll('.card-inner.is-flipped').length;
+      counter.textContent = `${flippedCount} / ${flashcards.length} Flipped`;
+    }
+
+    function applyFocusFilter(focusValue) {
+      activeFocus = focusValue;
+      motifButtons.forEach((btn) => {
+        const isMatch = btn.dataset.focus === focusValue;
+        btn.classList.toggle('is-active', isMatch);
+        btn.setAttribute('aria-pressed', String(isMatch));
+      });
+
+      document.querySelectorAll('.card-scene').forEach((scene) => {
+        const idx = scene.dataset.index;
+        const shouldDim = focusValue !== 'all' && focusValue !== idx;
+        scene.classList.toggle('is-dimmed', shouldDim);
+      });
+    }
+
+    function renderCards() {
+      grid.innerHTML = flashcards
+        .map(
+          (card, index) => `
+            <div class="card-scene" data-index="${index}" role="button" tabindex="0" aria-label="${card.number} — click to flip">
+              <div class="card-inner">
+                <!-- FRONT FACE: Frosted blurred glass with Scenario, Key Phrase hint, and Reference (NO answer word) -->
+                <div class="card-face frosted-front flex flex-col justify-between p-5">
+                  <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[#4668df]/15">
+                    <span class="text-xs font-extrabold tracking-[0.14em] text-[#161b40]">${card.number}</span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#4668df]/12 text-[#4668df]">
+                      FLIP
+                    </span>
+                  </div>
+
+                  <div class="flex-1 flex flex-col justify-center gap-3 my-2">
+                    <div>
+                      <p class="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#4668df] mb-1">
+                        SCENARIO
+                      </p>
+                      <p class="text-xs sm:text-[0.86rem] leading-relaxed font-semibold text-[#161b40]">
+                        ${card.scenario}
+                      </p>
+                    </div>
+
+                    <div class="rounded-2xl bg-[#fffbf2]/92 border border-[#4668df]/12 p-3 shadow-sm">
+                      <p class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#c66b4e] mb-1">
+                        KEY PHRASE
+                      </p>
+                      <p class="text-xs leading-snug font-bold text-[#161b40]">
+                        ${card.phrase}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="pt-2.5 border-t border-[#4668df]/15">
+                    <p class="text-[11px] font-semibold text-[#2c3566] tracking-wide">
+                      ${card.reference}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- BACK FACE: Pastel arch card revealing ONLY the asterisk + single answer word -->
+                <div class="card-face card-back flex flex-col items-center justify-center p-4">
+                  ${card.artSVG}
+                  <div class="w-full flex justify-end relative z-10 mb-auto">
+                    <span class="flip-back-pill text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+                      FLIP BACK
+                    </span>
+                  </div>
+                  <div class="arch-frame my-auto">
+                    ${asteriskSVG}
+                    <h2 class="answer-word" style="font-size:${card.fontSize}">
+                      ${card.word}
+                    </h2>
+                  </div>
+                  <div class="h-5"></div>
+                </div>
+              </div>
+            </div>
+          `
+        )
+        .join('');
+
+      document.querySelectorAll('.card-scene').forEach((scene) => {
+        const inner = scene.querySelector('.card-inner');
+        const handleFlip = () => {
+          inner.classList.toggle('is-flipped');
+          updateCounter();
+        };
+
+        scene.addEventListener('click', handleFlip);
+        scene.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleFlip();
+          }
+        });
+      });
+    }
+
+    motifButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetFocus = btn.dataset.focus;
+        applyFocusFilter(targetFocus === activeFocus && targetFocus !== 'all' ? 'all' : targetFocus);
+      });
+    });
+
+    resetBtn.addEventListener('click', () => {
+      document.querySelectorAll('.card-inner.is-flipped').forEach((cardInner) => {
+        cardInner.classList.remove('is-flipped');
+      });
+      applyFocusFilter('all');
+      updateCounter();
+    });
+
+    window.addEventListener('load', () => {
+      renderCards();
+      updateCounter();
+    });
+  </script>
+</body>
+</html>
